@@ -1,0 +1,931 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>FutsalPass Tracker — Manajemen Tiket Manual</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap');
+    * { font-family: 'Poppins', sans-serif; }
+    .bg-sunrise {
+      background: radial-gradient(1200px 800px at -10% -10%, #fde68a 0%, transparent 50%),
+                  radial-gradient(1200px 800px at 110% 10%, #93c5fd 0%, transparent 50%),
+                  linear-gradient(135deg, #0f172a 0%, #0b2b4a 40%, #0ea5e9 100%);
+    }
+    .glass {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+    .card {
+      background: rgba(255,255,255,0.96);
+      border: 1px solid #e5e7eb;
+    }
+    .shimmer:before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(120deg, transparent 0%, rgba(255,255,255,0.3) 20%, transparent 40%);
+      transform: translateX(-100%);
+      animation: shimmer 2.2s infinite;
+    }
+    @keyframes shimmer { 100% { transform: translateX(100%); } }
+    .soft-shadow { box-shadow: 0 10px 30px rgba(2, 132, 199, 0.18); }
+    .progress-bar { transition: width .5s ease; }
+    .nav-btn { transition: all .2s ease; }
+    .nav-active { transform: translateY(-2px); }
+  </style>
+</head>
+<body class="min-h-screen bg-sunrise">
+  <!-- Header -->
+  <header class="sticky top-0 z-40 glass">
+    <div class="max-w-7xl mx-auto px-6 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-4">
+          <div class="relative">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-yellow-300 to-orange-400 flex items-center justify-center text-slate-900 font-extrabold shadow-lg">FP</div>
+            <div class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-cyan-500 ring-2 ring-white"></div>
+          </div>
+          <div>
+            <h1 class="text-white text-2xl md:text-3xl font-extrabold tracking-tight">FutsalPass Tracker</h1>
+            <p class="text-cyan-100 text-sm font-semibold">Manajemen Tiket Manual — Cepat & Andal</p>
+          </div>
+        </div>
+
+        <nav class="flex items-center gap-2">
+          <button id="btn-create" class="nav-btn px-4 py-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-400 text-slate-900 font-bold hover:from-yellow-300 hover:to-amber-300">Buat Tiket</button>
+          <button id="btn-activation" class="nav-btn px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 text-white font-bold hover:from-emerald-500 hover:to-teal-500">Aktivasi</button>
+          <button id="btn-dashboard" class="nav-btn px-4 py-2 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 text-white font-bold hover:from-sky-500 hover:to-cyan-500">Dashboard</button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="max-w-7xl mx-auto px-6 py-8 space-y-8">
+    <!-- Info banner -->
+    <div class="relative overflow-hidden rounded-2xl glass text-white p-5">
+      <div class="absolute inset-0 opacity-20 bg-[radial-gradient(circle_at_20%_20%,#22d3ee,transparent_40%),radial-gradient(circle_at_80%_0%,#fbbf24,transparent_35%)]"></div>
+      <div class="relative flex flex-col md:flex-row md:items-center justify-between">
+        <div class="mb-3 md:mb-0">
+          <h2 class="text-xl font-extrabold">Fokus Aktivasi Manual</h2>
+          <p class="text-cyan-100 text-sm">Tidak ada fitur scan & pembuatan QR. Sistem ini hanya menggunakan ID tiket (contoh: FT0001, FT0002).</p>
+        </div>
+        <div class="flex items-center gap-2 text-xs md:text-sm">
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">Kompatibel di semua perangkat</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">Cepat & responsif</span>
+          <span class="px-3 py-1 rounded-full bg-white/10 border border-white/20">Ekspor CSV harian & penuh</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section: Create Ticket -->
+    <section id="section-create" class="space-y-6">
+      <div class="grid lg:grid-cols-2 gap-6">
+        <div class="card rounded-2xl p-6 soft-shadow">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-blue-600 text-white flex items-center justify-center"><span class="font-extrabold">ID</span></div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Buat Tiket Baru</h3>
+              <p class="text-slate-500 text-sm">Masukkan data untuk menghasilkan ID tiket otomatis</p>
+            </div>
+          </div>
+
+          <form id="createForm" class="space-y-4">
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Nama Pembeli</label>
+              <input id="buyerName" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition" placeholder="Contoh: John Doe" required>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Jenis Tiket</label>
+              <select id="ticketType" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition">
+                <option value="">Pilih jenis</option>
+                <option value="Reguler">Reguler</option>
+                <option value="VIP">VIP</option>
+                <option value="Tim Peserta">Tim Peserta</option>
+                <option value="Official">Official</option>
+                <option value="Media">Media</option>
+              </select>
+            </div>
+            <div class="grid grid-cols-2 gap-4">
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Maksimal Hari</label>
+                <select id="maxDays" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition">
+                  <option value="">Pilih</option>
+                  <option>1</option><option>3</option><option>5</option><option>7</option><option>10</option><option>14</option><option>20</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-sm font-semibold text-slate-700 mb-2">Tim Favorit (Opsional)</label>
+                <input id="favoriteTeam" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition" placeholder="Contoh: FC Kalteng">
+              </div>
+            </div>
+            <div>
+              <label class="block text-sm font-semibold text-slate-700 mb-2">Catatan (Opsional)</label>
+              <textarea id="additionalNotes" rows="3" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition" placeholder="Contoh: Gate A, kursi 12-14"></textarea>
+            </div>
+            <button class="w-full py-3 rounded-xl bg-gradient-to-r from-sky-600 to-cyan-600 text-white font-extrabold hover:from-sky-500 hover:to-cyan-500 transition transform hover:-translate-y-0.5" type="submit">
+              Buat ID Tiket
+            </button>
+          </form>
+          <div id="createResult" class="hidden mt-5 p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm"></div>
+        </div>
+
+        <div class="card rounded-2xl p-6 soft-shadow">
+          <div class="flex items-center gap-3 mb-6">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-yellow-400 text-slate-900 flex items-center justify-center"><span class="font-extrabold">ℹ</span></div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Tips Penggunaan</h3>
+              <p class="text-slate-500 text-sm">Cara kerja aktivasi manual yang simpel</p>
+            </div>
+          </div>
+          <ul class="space-y-3 text-slate-700">
+            <li class="flex gap-3"><span class="text-green-600">•</span> Sistem membuat ID otomatis (FT0001, FT0002, ...)</li>
+            <li class="flex gap-3"><span class="text-green-600">•</span> Aktivasi tiket dilakukan dengan mencari ID lalu klik "Aktifkan Hari Ini"</li>
+            <li class="flex gap-3"><span class="text-green-600">•</span> 1 tiket per hari (WIB), otomatis menolak duplikasi harian</li>
+            <li class="flex gap-3"><span class="text-green-600">•</span> Bisa nonaktifkan tiket bila rusak/hilang</li>
+            <li class="flex gap-3"><span class="text-green-600">•</span> Ekspor data aktivasi per hari atau semua data (CSV)</li>
+          </ul>
+          <div class="mt-6 relative rounded-2xl border border-slate-200 p-5 overflow-hidden">
+            <div class="absolute inset-0 shimmer opacity-60"></div>
+            <div class="relative">
+              <p class="text-slate-500 text-sm">Catatan</p>
+              <p class="font-semibold text-slate-800">Fitur scan & pembuatan QR dihilangkan sesuai permintaan. Semua proses memakai ID tiket.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Import Massal (CSV) -->
+      <div class="card rounded-2xl p-6 soft-shadow">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-4">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-purple-500 to-fuchsia-600 text-white flex items-center justify-center"><span class="font-extrabold">CSV</span></div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Import Massal (CSV)</h3>
+              <p class="text-slate-500 text-sm">Unggah file CSV untuk membuat banyak tiket sekaligus</p>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnDownloadTemplate" class="px-4 py-2 rounded-xl bg-gradient-to-r from-yellow-400 to-amber-400 text-slate-900 font-bold hover:from-yellow-300 hover:to-amber-300">
+              Download Template
+            </button>
+          </div>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-4">
+          <div class="md:col-span-2">
+            <label class="block text-sm font-semibold text-slate-700 mb-2">Pilih File CSV</label>
+            <input id="csvFile" type="file" accept=".csv" class="w-full px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-purple-500 focus:ring-4 focus:ring-purple-500/20 transition bg-white">
+            <p class="text-xs text-slate-500 mt-2">
+              Format kolom: Nama Pembeli, Jenis Tiket, Max Hari, Tim Favorit, Catatan
+            </p>
+            <p class="text-xs text-slate-500">Contoh baris: John Doe,Reguler,7,Team Kalteng,Tiket supporter</p>
+          </div>
+          <div class="flex items-end">
+            <button id="btnProcessCSV" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-purple-600 to-fuchsia-600 text-white font-bold hover:from-purple-500 hover:to-fuchsia-500">
+              Proses Import
+            </button>
+          </div>
+        </div>
+
+        <div id="importSummary" class="hidden mt-6 rounded-2xl border border-slate-200 p-5 bg-slate-50">
+          <div class="flex items-center gap-3 mb-3">
+            <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center text-sm font-extrabold">OK</div>
+            <h4 class="text-lg font-extrabold text-slate-800">Ringkasan Import</h4>
+          </div>
+          <div id="importStats" class="text-sm text-slate-700 mb-4"></div>
+          <div id="importList" class="space-y-2 max-h-64 overflow-y-auto"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Activation -->
+    <section id="section-activation" class="hidden space-y-6">
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 card rounded-2xl p-6 soft-shadow">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center"><span class="font-extrabold">🔎</span></div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Cari & Aktivasi Manual</h3>
+              <p class="text-slate-500 text-sm">Cari ID tiket dan aktifkan tanpa scan</p>
+            </div>
+          </div>
+          <div class="flex flex-col md:flex-row gap-3">
+            <input id="searchId" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/20 transition" placeholder="Ketik ID tiket, contoh: FT0001">
+            <button id="btnSearch" class="px-5 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 transition">Cari</button>
+            <button id="btnActivate" class="px-5 py-3 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 transition">Aktifkan Hari Ini</button>
+          </div>
+          <div id="searchResult" class="hidden mt-5 p-4 rounded-xl border"></div>
+        </div>
+
+        <div class="card rounded-2xl p-6 soft-shadow">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center"><span class="font-extrabold">📈</span></div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Aktivasi Hari Ini (WIB)</h3>
+              <p class="text-slate-500 text-sm">Ringkasan cepat</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="rounded-xl p-4 bg-emerald-50 border border-emerald-200">
+              <div class="text-sm text-emerald-700">Total Aktivasi</div>
+              <div id="quickToday" class="text-2xl font-extrabold text-emerald-800">0</div>
+            </div>
+            <div class="rounded-xl p-4 bg-sky-50 border border-sky-200">
+              <div class="text-sm text-sky-700">Tiket Unik</div>
+              <div id="quickUnique" class="text-2xl font-extrabold text-sky-800">0</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-6 soft-shadow">
+        <div class="flex items-center gap-3 mb-4">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-violet-500 to-indigo-600 text-white flex items-center justify-center"><span class="font-extrabold">🕒</span></div>
+          <div>
+            <h3 class="text-lg font-extrabold text-slate-800">Aktivasi Terbaru (Hari Ini)</h3>
+            <p class="text-slate-500 text-sm">5 aktivitas terakhir</p>
+          </div>
+        </div>
+        <div id="recentList" class="space-y-3">
+          <div class="text-center text-slate-400 py-6">Belum ada aktivasi hari ini</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section: Dashboard -->
+    <section id="section-dashboard" class="hidden space-y-8">
+      <!-- Export & Controls -->
+      <div class="grid lg:grid-cols-3 gap-6">
+        <div class="lg:col-span-2 card rounded-2xl p-6 soft-shadow">
+          <div class="flex items-center justify-between mb-2">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 text-white flex items-center justify-center"><span class="font-extrabold">⚙</span></div>
+              <div>
+                <h3 class="text-xl font-extrabold text-slate-800">Pengaturan & Pemeliharaan</h3>
+                <p class="text-slate-500 text-sm">Kelola penomoran dan data</p>
+              </div>
+            </div>
+          </div>
+          <div class="grid md:grid-cols-2 gap-3">
+            <button id="btnResetCounter" class="px-4 py-3 rounded-xl bg-gradient-to-r from-amber-400 to-yellow-400 text-slate-900 font-bold hover:from-amber-300 hover:to-yellow-300">
+              Reset Penomoran ke FT0001
+            </button>
+            <button id="btnResetAll" class="px-4 py-3 rounded-xl bg-gradient-to-r from-rose-600 to-red-600 text-white font-bold hover:from-rose-500 hover:to-red-500">
+              Reset Penuh (Hapus Semua Data)
+            </button>
+          </div>
+          <p class="text-xs text-slate-500 mt-3">
+            • Reset Penomoran: aman, tidak menghapus data. Sistem otomatis melewati ID yang sudah dipakai agar tidak bentrok.
+            • Reset Penuh: menghapus semua tiket & aktivasi. Gunakan saat memulai periode baru.
+          </p>
+        </div>
+
+        <div class="card rounded-2xl p-6 soft-shadow">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-cyan-600 text-white flex items-center justify-center"><span class="font-extrabold">📤</span></div>
+            <div>
+              <h3 class="text-xl font-extrabold text-slate-800">Ekspor Aktivasi</h3>
+              <p class="text-slate-500 text-sm">CSV harian dan semua</p>
+            </div>
+          </div>
+          <div class="space-y-3">
+            <div class="flex gap-2">
+              <input type="date" id="exportDate" class="flex-1 px-4 py-3 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition">
+              <button id="btnExportDaily" class="px-4 py-3 rounded-xl bg-sky-600 text-white font-bold hover:bg-sky-500 transition">Ekspor Harian</button>
+            </div>
+            <button id="btnExportAll" class="w-full px-4 py-3 rounded-xl bg-purple-600 text-white font-bold hover:bg-purple-500 transition">Ekspor Semua Aktivasi</button>
+            <button id="btnExportTickets" class="w-full px-4 py-3 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 transition">Ekspor Daftar Tiket</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Stats -->
+      <div class="grid md:grid-cols-2 lg:grid-cols-5 gap-4">
+        <div class="rounded-2xl p-5 text-white bg-gradient-to-br from-sky-600 to-cyan-600 soft-shadow">
+          <div class="text-sm opacity-90">Total Tiket</div>
+          <div id="statTotal" class="text-3xl font-extrabold">0</div>
+        </div>
+        <div class="rounded-2xl p-5 text-white bg-gradient-to-br from-emerald-600 to-teal-600 soft-shadow">
+          <div class="text-sm opacity-90">Aktivasi Hari Ini (WIB)</div>
+          <div id="statToday" class="text-3xl font-extrabold">0</div>
+        </div>
+        <div class="rounded-2xl p-5 text-white bg-gradient-to-br from-indigo-600 to-violet-600 soft-shadow">
+          <div class="text-sm opacity-90">Tiket Aktif</div>
+          <div id="statActive" class="text-3xl font-extrabold">0</div>
+        </div>
+        <div class="rounded-2xl p-5 text-white bg-gradient-to-br from-amber-500 to-yellow-500 soft-shadow">
+          <div class="text-sm opacity-90">Tiket Habis</div>
+          <div id="statExpired" class="text-3xl font-extrabold">0</div>
+        </div>
+        <div class="rounded-2xl p-5 text-white bg-gradient-to-br from-rose-600 to-red-600 soft-shadow">
+          <div class="text-sm opacity-90">Dinonaktifkan</div>
+          <div id="statDisabled" class="text-3xl font-extrabold">0</div>
+        </div>
+      </div>
+
+      <!-- Activity chart -->
+      <div class="card rounded-2xl p-6 soft-shadow">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-lg font-extrabold text-slate-800">Aktivitas 7 Hari Terakhir (WIB)</h3>
+          <button id="btnRefresh" class="px-4 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold hover:bg-slate-700 transition">Refresh</button>
+        </div>
+        <div id="activityBars" class="grid grid-cols-7 gap-3 items-end"></div>
+      </div>
+
+      <!-- Table -->
+      <div class="card rounded-2xl p-6 soft-shadow">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 mb-4">
+          <h3 class="text-lg font-extrabold text-slate-800">Daftar Tiket</h3>
+          <div class="flex gap-2">
+            <input id="tableSearch" class="px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition" placeholder="Cari ID/Nama/Jenis...">
+            <select id="statusFilter" class="px-4 py-2 rounded-xl border-2 border-slate-200 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/20 transition">
+              <option value="">Semua Status</option>
+              <option value="unused">Belum Digunakan</option>
+              <option value="active">Aktif</option>
+              <option value="expired">Habis</option>
+              <option value="disabled">Dinonaktifkan</option>
+            </select>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm">
+            <thead class="bg-slate-50 text-slate-600">
+              <tr>
+                <th class="text-left font-bold px-4 py-3">ID</th>
+                <th class="text-left font-bold px-4 py-3">Nama</th>
+                <th class="text-left font-bold px-4 py-3">Jenis</th>
+                <th class="text-left font-bold px-4 py-3">Penggunaan</th>
+                <th class="text-left font-bold px-4 py-3">Status</th>
+                <th class="text-left font-bold px-4 py-3">Terakhir Aktivasi</th>
+                <th class="text-left font-bold px-4 py-3">Aksi</th>
+              </tr>
+            </thead>
+            <tbody id="tableBody" class="divide-y"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="text-center text-white/80 py-6">
+      <div class="text-sm">© <span id="year"></span> OSIM MAN KAPUAS - MANCUP XVII. Semua hak dilindungi.</div>
+    </footer>
+  </main>
+
+  <!-- Toast (selalu terlihat, tidak tertutup header) -->
+  <div id="toast" class="fixed top-24 right-4 z-[9999] px-4 py-3 rounded-xl text-white font-semibold shadow-xl pointer-events-none translate-x-full transition"></div>
+
+  <script>
+    // State
+    let tickets = JSON.parse(localStorage.getItem('futsalTickets_v2') || '{}');
+    let activations = JSON.parse(localStorage.getItem('futsalActivations_v2') || '[]');
+    let counter = parseInt(localStorage.getItem('futsalCounter_v2') || '1', 10);
+
+    // Utils
+    const $ = (id) => document.getElementById(id);
+    const save = () => {
+      localStorage.setItem('futsalTickets_v2', JSON.stringify(tickets));
+      localStorage.setItem('futsalActivations_v2', JSON.stringify(activations));
+      localStorage.setItem('futsalCounter_v2', String(counter));
+    };
+    const showToast = (msg, type='info') => {
+      const el = $('toast');
+      const colors = { success: 'bg-emerald-600', error: 'bg-rose-600', info: 'bg-sky-600', warning: 'bg-amber-500' };
+      el.className = `fixed top-24 right-4 z-[9999] px-4 py-3 rounded-xl text-white font-semibold shadow-xl pointer-events-none translate-x-full transition ${colors[type]}`;
+      el.textContent = msg;
+      requestAnimationFrame(()=> el.classList.remove('translate-x-full'));
+      setTimeout(()=>{ el.classList.add('translate-x-full'); }, 2500);
+    };
+
+    // WIB helpers
+    const wibKey = (d = new Date()) => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta', year: 'numeric', month: '2-digit', day: '2-digit' }).format(d);
+    const isSameWIBDay = (a, b) => wibKey(a) === wibKey(b);
+    const wibFormat = (date) => new Date(date).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+
+    // Navigation + active styles
+    function setActiveNav(targetBtnId) {
+      ['btn-create','btn-activation','btn-dashboard'].forEach(id=>{
+        const btn = $(id);
+        if (!btn) return;
+        btn.classList.remove('nav-active');
+        btn.style.filter = 'brightness(1)';
+      });
+      const active = $(targetBtnId);
+      if (active) {
+        active.classList.add('nav-active');
+        active.style.filter = 'brightness(1.05)';
+      }
+    }
+
+    function showSection(id) {
+      $('section-create').classList.add('hidden');
+      $('section-activation').classList.add('hidden');
+      $('section-dashboard').classList.add('hidden');
+      $(id).classList.remove('hidden');
+
+      if (id === 'section-create') setActiveNav('btn-create');
+      if (id === 'section-activation') setActiveNav('btn-activation');
+      if (id === 'section-dashboard') setActiveNav('btn-dashboard');
+
+      if (id === 'section-activation') {
+        refreshQuickActivation();
+        refreshRecentActivations();
+      }
+      if (id === 'section-dashboard') {
+        refreshAllDashboard();
+      }
+    }
+
+    // ID generator (aman dari duplikasi)
+    function getNextId() {
+      let i = counter;
+      while (tickets['FT' + String(i).padStart(4, '0')]) {
+        i++;
+      }
+      const id = 'FT' + String(i).padStart(4, '0');
+      counter = i + 1; // siapkan angka berikutnya
+      return id;
+    }
+
+    // Create single ticket
+    $('createForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const buyerName = $('buyerName').value.trim();
+      const ticketType = $('ticketType').value;
+      const maxDays = parseInt(($('maxDays').value || '0'), 10);
+      const favoriteTeam = $('favoriteTeam').value.trim();
+      const additionalNotes = $('additionalNotes').value.trim();
+
+      if (!buyerName || !ticketType || !maxDays) {
+        showToast('Mohon lengkapi Nama, Jenis, dan Maksimal Hari', 'warning');
+        return;
+      }
+
+      const id = getNextId();
+      const now = new Date().toISOString();
+      tickets[id] = {
+        id, buyerName, ticketType,
+        maxDays, favoriteTeam, additionalNotes,
+        usedDays: 0, createdAt: now, deactivated: false,
+        history: []
+      };
+      save();
+
+      $('createResult').className = 'mt-5 p-4 rounded-xl bg-green-50 border border-green-200 text-green-800 text-sm';
+      $('createResult').innerHTML = `<strong>Berhasil!</strong> ID tiket: <span class="font-extrabold">${id}</span> untuk <span class="font-semibold">${buyerName}</span>.`;
+      $('createResult').classList.remove('hidden');
+
+      // reset
+      $('buyerName').value = '';
+      $('ticketType').value = '';
+      $('maxDays').value = '';
+      $('favoriteTeam').value = '';
+      $('additionalNotes').value = '';
+
+      showToast(`Tiket ${id} dibuat`, 'success');
+      refreshQuickActivation();
+      refreshAllDashboard();
+    });
+
+    // CSV Template
+    $('btnDownloadTemplate').addEventListener('click', () => {
+      const header = 'Nama Pembeli,Jenis Tiket,Max Hari,Tim Favorit,Catatan\n';
+      const sample = [
+        'John Doe,Reguler,7,Team Kalteng,Tiket supporter',
+        'Jane Smith,VIP,14,Team Selatan,Akses VIP lengkap',
+        'Ahmad Rahman,Tim Peserta,20,FC Banjarmasin,Pemain tim',
+        'Siti Aminah,Official,10,Panitia,Panitia event',
+        'Budi Santoso,Media,5,Wartawan Lokal,Liputan pertandingan'
+      ].join('\n');
+      const blob = new Blob([header + sample], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'template_tiket_futsal.csv';
+      a.click();
+      showToast('Template CSV diunduh', 'success');
+    });
+
+    // Process CSV
+    $('btnProcessCSV').addEventListener('click', () => {
+      const file = $('csvFile').files[0];
+      if (!file) return showToast('Pilih file CSV dulu', 'warning');
+      if (!file.name.toLowerCase().endsWith('.csv')) return showToast('File harus .csv', 'error');
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const csv = e.target.result;
+          const lines = csv.split(/\r?\n/).filter(l => l.trim().length > 0);
+          if (lines.length <= 1) {
+            showToast('CSV kosong atau tanpa data', 'warning');
+            return;
+          }
+
+          const created = [];
+          let errors = 0;
+
+          for (let i = 1; i < lines.length; i++) {
+            const line = lines[i];
+            if (!line.trim()) continue;
+
+            // Split CSV respecting quotes
+            const fields = line.split(/,(?=(?:[^"]*"[^"]*")*[^"]*$)/).map(f => f.replace(/^"(.*)"$/,'$1').trim());
+            const [buyerName, ticketType, maxDaysStr, favoriteTeam = '', additionalNotes = ''] = fields;
+
+            if (!buyerName || !ticketType || !maxDaysStr || isNaN(parseInt(maxDaysStr, 10))) {
+              errors++;
+              continue;
+            }
+
+            const id = getNextId();
+            const now = new Date().toISOString();
+            tickets[id] = {
+              id,
+              buyerName,
+              ticketType,
+              maxDays: parseInt(maxDaysStr, 10),
+              favoriteTeam,
+              additionalNotes,
+              usedDays: 0,
+              createdAt: now,
+              deactivated: false,
+              history: []
+            };
+            created.push({ id, buyerName, ticketType, maxDays: parseInt(maxDaysStr, 10) });
+          }
+
+          save();
+          renderImportSummary(created, errors);
+          $('csvFile').value = '';
+          refreshQuickActivation();
+          refreshAllDashboard();
+          showToast(`Import selesai: ${created.length} tiket`, 'success');
+        } catch (err) {
+          console.error(err);
+          showToast('Gagal memproses CSV', 'error');
+        }
+      };
+      reader.onerror = () => showToast('Gagal membaca file', 'error');
+      reader.readAsText(file, 'UTF-8');
+    });
+
+    function renderImportSummary(created, errors) {
+      const box = $('importSummary');
+      const stats = $('importStats');
+      const list = $('importList');
+
+      const total = created.length;
+      stats.innerHTML = `
+        <div class="grid md:grid-cols-3 gap-3">
+          <div class="rounded-xl p-3 bg-emerald-50 border border-emerald-200">
+            <div class="text-emerald-700 text-sm">Berhasil dibuat</div>
+            <div class="text-2xl font-extrabold text-emerald-800">${total}</div>
+          </div>
+          <div class="rounded-xl p-3 bg-amber-50 border border-amber-200">
+            <div class="text-amber-700 text-sm">Baris diabaikan</div>
+            <div class="text-2xl font-extrabold text-amber-800">${errors}</div>
+          </div>
+          <div class="rounded-xl p-3 bg-sky-50 border border-sky-200">
+            <div class="text-sky-700 text-sm">Total sekarang</div>
+            <div class="text-2xl font-extrabold text-sky-800">${Object.keys(tickets).length}</div>
+          </div>
+        </div>
+        <p class="mt-3 text-slate-600 text-sm">Format: Nama Pembeli, Jenis Tiket, Max Hari, Tim Favorit, Catatan</p>
+      `;
+
+      if (total === 0) {
+        list.innerHTML = '<div class="text-slate-500 text-sm">Tidak ada tiket yang dibuat.</div>';
+      } else {
+        list.innerHTML = created.slice(0, 50).map(t => `
+          <div class="flex items-center justify-between bg-white rounded-xl border p-3">
+            <div class="font-semibold text-slate-800">${t.id} — ${t.buyerName}</div>
+            <div class="text-sm text-slate-500">${t.ticketType} • ${t.maxDays} hari</div>
+          </div>
+        `).join('') + (created.length > 50 ? `<div class="text-xs text-slate-500">+ ${created.length - 50} lainnya...</div>` : '');
+      }
+      box.classList.remove('hidden');
+    }
+
+    // Activation section
+    $('btnSearch').addEventListener('click', () => {
+      const id = $('searchId').value.trim();
+      renderSearchResult(id);
+    });
+    $('btnActivate').addEventListener('click', () => {
+      const id = $('searchId').value.trim();
+      if (!id) return showToast('Masukkan ID tiket terlebih dahulu', 'warning');
+      activateTicket(id);
+    });
+
+    function renderSearchResult(id) {
+      const box = $('searchResult');
+      if (!id || !tickets[id]) {
+        box.className = 'mt-5 p-4 rounded-xl border bg-rose-50 border-rose-200 text-rose-700';
+        box.innerHTML = 'Tiket tidak ditemukan. Pastikan ID benar (contoh: FT0001).';
+        box.classList.remove('hidden');
+        return;
+      }
+      const t = tickets[id];
+      const status = t.deactivated ? {label:'Dinonaktifkan', color:'rose'} :
+                     (t.usedDays >= t.maxDays) ? {label:'Habis', color:'amber'} :
+                     (t.usedDays > 0) ? {label:'Aktif', color:'emerald'} :
+                     {label:'Belum Digunakan', color:'slate'};
+      const lastAct = t.history.length ? wibFormat(t.history[t.history.length-1].date) : '—';
+      const todayUsed = t.history.some(h => isSameWIBDay(new Date(h.date), new Date()));
+
+      box.className = 'mt-5 p-4 rounded-xl border bg-slate-50 border-slate-200 text-slate-800';
+      box.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <div class="text-sm text-slate-500">ID Tiket</div>
+            <div class="text-xl font-extrabold">${t.id}</div>
+          </div>
+          <div class="flex-1 grid md:grid-cols-3 gap-3">
+            <div><div class="text-xs text-slate-500">Nama</div><div class="font-semibold">${t.buyerName}</div></div>
+            <div><div class="text-xs text-slate-500">Jenis</div><div class="font-semibold">${t.ticketType}</div></div>
+            <div><div class="text-xs text-slate-500">Terakhir Aktivasi</div><div class="font-semibold">${lastAct}</div></div>
+          </div>
+          <div class="text-right">
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-${status.color}-100 text-${status.color}-700">${status.label}</span>
+            <div class="mt-2 text-xs text-slate-500">Progress</div>
+            <div class="w-44 bg-slate-200 h-2 rounded-full"><div class="h-2 rounded-full bg-sky-600 progress-bar" style="width:${(t.usedDays/t.maxDays)*100}%"></div></div>
+            <div class="text-xs mt-1 font-semibold">${t.usedDays}/${t.maxDays} hari</div>
+          </div>
+        </div>
+        <div class="mt-4 flex flex-wrap gap-2">
+          <button ${t.deactivated || (t.usedDays>=t.maxDays) || todayUsed ? 'disabled class="px-4 py-2 rounded-xl bg-slate-300 text-slate-600 font-bold cursor-not-allowed"' : 'class="px-4 py-2 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-500 transition"'} onclick="activateTicket('${t.id}')">Aktifkan Hari Ini</button>
+          <button ${t.deactivated ? 'class="px-4 py-2 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-500 transition"' : 'class="px-4 py-2 rounded-xl bg-rose-600 text-white font-bold hover:bg-rose-500 transition"'} onclick="toggleDisable('${t.id}')">${t.deactivated ? 'Aktifkan Kembali' : 'Nonaktifkan'}</button>
+        </div>
+        ${todayUsed ? '<div class="mt-2 text-xs text-amber-600 font-semibold">Sudah diaktifkan hari ini (WIB)</div>' : ''}
+      `;
+      box.classList.remove('hidden');
+    }
+
+    window.activateTicket = function(id) {
+      if (!id || !tickets[id]) return showToast('Tiket tidak ditemukan', 'error');
+      const t = tickets[id];
+      if (t.deactivated) return showToast('Tiket dinonaktifkan', 'warning');
+      if (t.usedDays >= t.maxDays) return showToast('Tiket sudah habis', 'warning');
+      const todayUsed = t.history.some(h => isSameWIBDay(new Date(h.date), new Date()));
+      if (todayUsed) return showToast('Sudah diaktifkan hari ini (WIB)', 'warning');
+
+      t.usedDays++;
+      const entry = { ticketId: t.id, buyerName: t.buyerName, ticketType: t.ticketType, date: new Date().toISOString(), day: t.usedDays, method: 'Manual' };
+      t.history.push(entry);
+      activations.push(entry);
+      tickets[id] = t;
+      save();
+
+      showToast(`Aktivasi ${id} berhasil (hari ke-${t.usedDays})`, 'success');
+      renderSearchResult(id);
+      refreshQuickActivation();
+      refreshRecentActivations();
+      refreshAllDashboard();
+    };
+
+    window.toggleDisable = function(id) {
+      if (!id || !tickets[id]) return;
+      tickets[id].deactivated = !tickets[id].deactivated;
+      save();
+      showToast(tickets[id].deactivated ? 'Tiket dinonaktifkan' : 'Tiket diaktifkan kembali', 'info');
+      renderSearchResult(id);
+      refreshAllDashboard();
+    };
+
+    function refreshQuickActivation() {
+      const today = wibKey();
+      const todayRows = activations.filter(a => wibKey(new Date(a.date)) === today);
+      const unique = new Set(todayRows.map(a => a.ticketId));
+      $('quickToday').textContent = todayRows.length;
+      $('quickUnique').textContent = unique.size;
+    }
+
+    function refreshRecentActivations() {
+      const container = $('recentList');
+      const today = wibKey();
+      const rows = activations
+        .filter(a => wibKey(new Date(a.date)) === today)
+        .sort((a,b)=> new Date(b.date)-new Date(a.date))
+        .slice(0,5);
+
+      if (!rows.length) {
+        container.innerHTML = '<div class="text-center text-slate-400 py-6">Belum ada aktivasi hari ini</div>';
+        return;
+      }
+      container.innerHTML = rows.map(a=>`
+        <div class="flex items-center justify-between p-3 rounded-xl border bg-white">
+          <div class="font-semibold text-slate-800">${a.ticketId} — ${a.buyerName}</div>
+          <div class="text-sm text-slate-500">${wibFormat(a.date)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Dashboard
+    function refreshAllDashboard() {
+      renderStats();
+      renderActivity();
+      renderTable();
+      const d = $('exportDate');
+      if (d && !d.value) d.value = new Date().toISOString().split('T')[0];
+    }
+
+    function renderStats() {
+      const list = Object.values(tickets);
+      const total = list.length;
+      const todayCount = activations.filter(a => isSameWIBDay(new Date(a.date), new Date())).length;
+      const active = list.filter(t => !t.deactivated && t.usedDays > 0 && t.usedDays < t.maxDays).length;
+      const expired = list.filter(t => !t.deactivated && t.usedDays >= t.maxDays).length;
+      const disabled = list.filter(t => t.deactivated).length;
+
+      $('statTotal').textContent = total;
+      $('statToday').textContent = todayCount;
+      $('statActive').textContent = active;
+      $('statExpired').textContent = expired;
+      $('statDisabled').textContent = disabled;
+    }
+
+    function renderActivity() {
+      const bars = $('activityBars');
+      bars.innerHTML = '';
+      const days = [];
+      const base = new Date();
+      for (let i=6;i>=0;i--) {
+        const d = new Date(base); d.setDate(d.getDate()-i);
+        const key = wibKey(d);
+        const count = activations.filter(a => wibKey(new Date(a.date)) === key).length;
+        days.push({ label: d.toLocaleDateString('id-ID', { weekday: 'short', day: 'numeric'}), count });
+      }
+      const max = Math.max(1, ...days.map(d=>d.count));
+      days.forEach(d=>{
+        const h = Math.max(10, (d.count / max) * 120);
+        const wrap = document.createElement('div');
+        wrap.className = 'flex flex-col items-center gap-2';
+        wrap.innerHTML = `
+          <div class="w-8 rounded-t-lg bg-gradient-to-t from-indigo-600 to-sky-500 transition h-[${h}px]"></div>
+          <div class="text-xs text-slate-600 font-semibold">${d.label}</div>
+          <div class="text-[11px] text-slate-500">${d.count}</div>
+        `;
+        bars.appendChild(wrap);
+      });
+    }
+
+    function renderTable() {
+      const body = $('tableBody');
+      const q = ($('tableSearch').value || '').toLowerCase();
+      const filter = $('statusFilter').value;
+      const list = Object.values(tickets).filter(t=>{
+        const match = t.id.toLowerCase().includes(q) || t.buyerName.toLowerCase().includes(q) || t.ticketType.toLowerCase().includes(q);
+        if (!match) return false;
+        if (filter==='') return true;
+        if (filter==='disabled') return t.deactivated;
+        if (filter==='unused') return !t.deactivated && t.usedDays===0;
+        if (filter==='active') return !t.deactivated && t.usedDays>0 && t.usedDays<t.maxDays;
+        if (filter==='expired') return !t.deactivated && t.usedDays>=t.maxDays;
+        return true;
+      }).sort((a,b)=> a.id.localeCompare(b.id));
+
+      body.innerHTML = '';
+      if (!list.length) {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `<td colspan="7" class="px-4 py-8 text-center text-slate-500">Tidak ada data</td>`;
+        body.appendChild(tr);
+        return;
+      }
+
+      list.forEach(t=>{
+        const last = t.history.length ? wibFormat(t.history[t.history.length-1].date) : '—';
+        const status = t.deactivated ? {label:'Dinonaktifkan', color:'rose'} :
+                       (t.usedDays >= t.maxDays) ? {label:'Habis', color:'amber'} :
+                       (t.usedDays > 0) ? {label:'Aktif', color:'emerald'} :
+                       {label:'Belum Digunakan', color:'slate'};
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50';
+        tr.innerHTML = `
+          <td class="px-4 py-3 font-extrabold text-slate-800">${t.id}</td>
+          <td class="px-4 py-3">${t.buyerName}</td>
+          <td class="px-4 py-3"><span class="px-2 py-1 rounded-lg bg-sky-100 text-sky-700 font-semibold">${t.ticketType}</span></td>
+          <td class="px-4 py-3">
+            <div class="w-40 bg-slate-200 h-2 rounded-full"><div class="h-2 rounded-full bg-sky-600 progress-bar" style="width:${(t.usedDays/t.maxDays)*100}%"></div></div>
+            <div class="text-xs font-semibold text-slate-600 mt-1">${t.usedDays}/${t.maxDays}</div>
+          </td>
+          <td class="px-4 py-3">
+            <span class="px-2 py-1 rounded-full text-xs font-bold bg-${status.color}-100 text-${status.color}-700">${status.label}</span>
+          </td>
+          <td class="px-4 py-3">${last}</td>
+          <td class="px-4 py-3">
+            <div class="flex flex-wrap gap-2">
+              <button class="px-3 py-1 rounded-lg text-white text-xs font-bold ${t.deactivated || (t.usedDays>=t.maxDays) ? 'bg-slate-300 cursor-not-allowed' : 'bg-indigo-600 hover:bg-indigo-500'}" ${t.deactivated || (t.usedDays>=t.maxDays) ? 'disabled' : ''} onclick="activateTicket('${t.id}')">Aktifkan</button>
+              <button class="px-3 py-1 rounded-lg text-white text-xs font-bold ${t.deactivated ? 'bg-emerald-600 hover:bg-emerald-500' : 'bg-rose-600 hover:bg-rose-500'}" onclick="toggleDisable('${t.id}')">${t.deactivated ? 'Aktifkan Kembali' : 'Nonaktifkan'}</button>
+              <button class="px-3 py-1 rounded-lg text-slate-700 border border-slate-300 text-xs font-bold hover:bg-slate-100" onclick="detailTicket('${t.id}')">Detail</button>
+            </div>
+          </td>
+        `;
+        body.appendChild(tr);
+      });
+    }
+
+    window.detailTicket = function(id) {
+      if (!tickets[id]) return;
+      $('searchId').value = id;
+      showSection('section-activation');
+      renderSearchResult(id);
+      showToast('Detail tiket dibuka di halaman Aktivasi', 'info');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    // Export CSV (aktivasi & daftar tiket)
+    $('btnExportDaily').addEventListener('click', () => {
+      const d = $('exportDate').value ? new Date($('exportDate').value) : new Date();
+      exportDaily(d);
+    });
+    $('btnExportAll').addEventListener('click', exportAll);
+    $('btnExportTickets').addEventListener('click', exportTickets);
+    $('btnRefresh').addEventListener('click', refreshAllDashboard);
+    $('tableSearch').addEventListener('input', renderTable);
+    $('statusFilter').addEventListener('change', renderTable);
+
+    function exportDaily(dateObj) {
+      const dateKey = wibKey(dateObj);
+      const rows = activations.filter(a => wibKey(new Date(a.date)) === dateKey);
+      const summary = `LAPORAN AKTIVASI HARIAN\nTanggal (WIB): ${dateObj.toLocaleDateString('id-ID')}\nTotal Aktivasi: ${rows.length}\n\n`;
+      const header = 'Waktu (WIB),ID Tiket,Nama,Jenis,Hari Ke,Metode\n';
+      const body = rows.map(a => `"${new Date(a.date).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}","${a.ticketId}","${a.buyerName}","${a.ticketType}",${a.day},"${a.method}"`).join('\n');
+      const content = summary + header + body;
+      downloadCSV(content, `aktivasi_harian_${dateObj.toISOString().split('T')[0]}.csv`);
+      showToast('Ekspor harian berhasil', 'success');
+    }
+
+    function exportAll() {
+      const now = new Date();
+      const header = 'Waktu (WIB),ID Tiket,Nama,Jenis,Hari Ke,Metode\n';
+      const body = activations.map(a => `"${new Date(a.date).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}","${a.ticketId}","${a.buyerName}","${a.ticketType}",${a.day},"${a.method}"`).join('\n');
+      const content = `SEMUA AKTIVASI\nDibuat (WIB): ${now.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })}\nTotal Baris: ${activations.length}\n\n` + header + body;
+      downloadCSV(content, `aktivasi_semua_${now.toISOString().split('T')[0]}.csv`);
+      showToast('Ekspor semua aktivasi berhasil', 'success');
+    }
+
+    function exportTickets() {
+      const header = 'ID Tiket,Nama,Jenis,Max Hari,Terpakai,Status,Dibuat (WIB),Terakhir Aktivasi (WIB)\n';
+      const body = Object.values(tickets).map(t => {
+        const status = t.deactivated ? 'Dinonaktifkan' : (t.usedDays>=t.maxDays ? 'Habis' : (t.usedDays>0 ? 'Aktif' : 'Belum Digunakan'));
+        const created = new Date(t.createdAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' });
+        const last = t.history.length ? new Date(t.history[t.history.length-1].date).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' }) : '—';
+        return `"${t.id}","${t.buyerName}","${t.ticketType}",${t.maxDays},${t.usedDays},"${status}","${created}","${last}"`;
+      }).join('\n');
+      downloadCSV('DAFTAR TIKET\n\n' + header + body, `daftar_tiket_${new Date().toISOString().split('T')[0]}.csv`);
+      showToast('Ekspor daftar tiket berhasil', 'success');
+    }
+
+    function downloadCSV(content, filename) {
+      const blob = new Blob([content], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = filename;
+      a.click();
+    }
+
+    // Reset features
+    $('btnResetCounter').addEventListener('click', () => {
+      const ok = confirm('Reset penomoran ke FT0001? Data tiket tidak dihapus. ID baru akan otomatis menghindari bentrok dengan ID yang sudah ada.');
+      if (!ok) return;
+      counter = 1;
+      save();
+      showToast('Penomoran direset ke FT0001', 'success');
+    });
+
+    $('btnResetAll').addEventListener('click', () => {
+      const ok = confirm('Reset Penuh akan MENGHAPUS SEMUA tiket & aktivasi. Lanjutkan?');
+      if (!ok) return;
+      tickets = {};
+      activations = [];
+      counter = 1;
+      save();
+      renderTable();
+      refreshQuickActivation();
+      refreshRecentActivations();
+      refreshAllDashboard();
+      showToast('Semua data dihapus. Penomoran dimulai dari FT0001', 'success');
+    });
+
+    // Nav buttons
+    $('btn-create').addEventListener('click', ()=> showSection('section-create'));
+    $('btn-activation').addEventListener('click', ()=> showSection('section-activation'));
+    $('btn-dashboard').addEventListener('click', ()=> showSection('section-dashboard'));
+
+    // Init
+    (function init(){
+      $('year').textContent = new Date().getFullYear();
+      showSection('section-create');
+      refreshQuickActivation();
+      refreshRecentActivations();
+      refreshAllDashboard();
+      const ed = $('exportDate');
+      if (ed) ed.value = new Date().toISOString().split('T')[0];
+    })();
+  </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'981e8033e2cd87c3',t:'MTc1ODM0MTcxNy4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
